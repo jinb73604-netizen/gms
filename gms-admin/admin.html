@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<title>GMS 管理后台</title>
+<style>
+:root{color-scheme:light;--ink:#17263a;--muted:#566679;--line:#dfe7ee;--accent:#125d54;--wash:#eff7f5}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#f3f6fa;color:var(--ink);font:14px/1.55 system-ui,"Microsoft YaHei",sans-serif}
+header{background:#12263a;color:#fff;min-height:68px;padding:12px max(24px,calc((100vw - 1240px)/2));display:flex;gap:16px;justify-content:space-between;align-items:center}
+.brand{display:flex;align-items:center;gap:12px;font-size:16px;letter-spacing:.04em}.brand b{background:#b5e9d7;color:#153a34;border-radius:10px;padding:7px 10px;font-size:12px}
+header .links{display:flex;align-items:center;gap:16px}header a{color:#e2f4ee;text-decoration:none}
+main{max-width:1264px;margin:auto;padding:24px}
+section{background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:20px;padding:22px}
+h1,h2,p{margin-top:0}h1{font-size:30px;letter-spacing:-.025em;margin-bottom:4px}h2{font-size:19px;margin-bottom:14px}
+.subtitle{color:var(--muted);margin-bottom:20px}
+#login{max-width:420px;margin:8vh auto;padding:30px;box-shadow:0 12px 34px #1933480e}
+#login-form,#adjust-form{display:grid;gap:14px;margin:0}
+form,.toolbar,.tabs{display:flex;flex-wrap:wrap;align-items:end;gap:10px;margin-bottom:12px}label{display:grid;gap:5px;font-weight:600}
+input,select,button{font:inherit;padding:9px 12px;border:1px solid #a9b9c6;border-radius:8px;max-width:100%}
+input,select{background:white;color:var(--ink)}input:focus,select:focus,button:focus-visible,a:focus-visible{outline:2px solid #078a79;outline-offset:2px}
+button{background:var(--accent);color:#fff;border-color:var(--accent);cursor:pointer;font-weight:600}
+button.secondary,.tabs button{background:white;border-color:var(--line);color:var(--ink)}
+.tabs button[aria-selected=true]{background:var(--wash);border-color:#8dbeb3;color:#08483e}
+button:disabled{opacity:.45;cursor:default}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:20px}
+.metric{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
+.metric span{color:var(--muted)}.metric strong{display:block;font-size:clamp(15px,2vw,25px);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;white-space:nowrap}td,th{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line)}th{background:#f4f7fa;color:var(--muted);font-size:13px}td{font-variant-numeric:tabular-nums}tbody tr:hover{background:#f8fbfb}
+.scroll{overflow:auto}.toolbar{margin:16px 0 0;align-items:center}.empty{text-align:center;color:var(--muted);padding:24px}
+#status:empty{display:none}#status{border:1px solid #b8d9cf;background:var(--wash);padding:10px 12px;border-radius:8px;margin-bottom:14px}
+dialog{width:min(92vw,480px);padding:24px;border:1px solid var(--line);border-radius:14px;color:var(--ink);box-shadow:0 18px 60px #12263a35}dialog::backdrop{background:#12263a80}
+.dialog-actions{display:flex;gap:10px;justify-content:flex-end}.hint{font-size:13px;color:var(--muted);margin:0}.preview{background:var(--wash);padding:10px;border-radius:8px;margin:0}.error{color:#9e281d;margin:0}.error:empty{display:none}
+@media(max-width:650px){main{padding:14px}header{padding:10px 14px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}section{padding:14px}}
+body:has(#dashboard:not([hidden])) main{margin:0 0 0 196px;max-width:none;padding:16px}header{background:white;color:#172b41;border-bottom:1px solid #dae0e9;padding:12px 20px;min-height:54px}header a{color:#245bab}#side{position:absolute;left:0;width:196px;top:56px;bottom:0;overflow:auto;background:white;border-right:1px solid #dbe1e8;padding:8px}summary{cursor:pointer;padding:10px 12px;color:#344865}#side button,#side small{display:block;margin:3px 0;width:100%;border:0;background:#f1f5fc;color:#245bab;text-align:left;padding:8px 24px}#workbench{background:none;border:0;padding:0}#workbench h2{display:inline-block;margin-right:16px}.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.kpi{background:#fff;border:1px solid #dce2ea;padding:12px 16px}.kpi h3{font-size:14px;font-weight:550;border-bottom:1px solid #e2e6ed;margin:0 -16px 12px;padding:0 16px 10px}.kpi strong{display:block;font-size:23px;font-weight:500}.kpi small{color:#61738c}.kpi b{font-weight:500}@media(max-width:800px){body:has(#dashboard:not([hidden])) main{margin:0}#side{position:static;width:100%;max-height:210px;margin-bottom:12px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:450px){.kpis{grid-template-columns:1fr}}
+</style></head>
+<body>
+<header><div class="brand"><b>GMS</b><strong>管理后台</strong></div><div class="links"><a href="/">会员前台 ↗</a><button id="logout" class="secondary" hidden>退出</button></div></header>
+<main>
+<p id="status" role="status"></p>
+<section id="login"><h2>管理员登录</h2><form id="login-form"><label>管理员账号<input name="username" required maxlength="32" autocomplete="username"></label><label>管理员密码<input name="password" type="password" required autocomplete="current-password"></label><button>登录</button></form></section>
+<div id="dashboard" hidden>
+<aside id="side"><details open><summary>仪表盘</summary><button data-go="desk">工作台</button></details><details><summary>权限管理</summary><small>待接入</small></details><details><summary>系统设置</summary><button data-go="show-features">前台功能设置</button></details><details><summary>运营管理</summary><button data-go="show-products">月产品</button></details><details><summary>会员管理</summary><button data-go="show-members">会员信息</button></details><details><summary>资金管理</summary><button data-go="show-members">钱包调整</button></details><details><summary>报表数据</summary><button data-go="desk">统计工作台</button></details><details><summary>幸运转盘</summary><small>待接入</small></details><details><summary>日志管理</summary><button data-go="show-audit">余额调整记录</button></details></aside><section id="workbench"><h2>工作台</h2><button id="refresh-desk">刷新</button><div class="kpis"><article class="kpi"><h3>今日新增用户</h3><strong id="metric-today">—</strong><small>昨日新增 <b id="metric-yesterday"></b> · 总用户 <b id="metric-members"></b></small></article><article class="kpi"><h3>今日购买电力人数/金额</h3><strong>—</strong><small>待接入业务数据</small></article><article class="kpi"><h3>今天AI提问人数/金额</h3><strong>—</strong><small>待接入业务数据</small></article><article class="kpi"><h3>今日充值人数/充值金额</h3><strong>—</strong><small>待接入业务数据</small></article><article class="kpi"><h3>今日提现人数/笔数</h3><strong>—</strong><small>待接入业务数据</small></article><article class="kpi"><h3>今日提现总额</h3><strong>—</strong><small>待接入业务数据</small></article><article class="kpi"><h3>会员余额</h3><strong id="metric-total">—</strong><small>主钱包 <b id="metric-main"></b> · 收益钱包 <b id="metric-income"></b> · 奖励钱包 <b id="metric-reward"></b></small></article><article class="kpi"><h3>今日购买能源产品金额/人数</h3><strong>—</strong><small>待接入业务数据</small></article><article class="kpi"><h3>明天到期能源产品金额/人数</h3><strong>—</strong><small>待接入业务数据</small></article><article class="kpi"><h3>今日充提差</h3><strong>—</strong><small>待接入业务数据</small></article></div></section><div class="tabs"><button id="show-members" aria-selected="true">会员管理</button><button id="show-products" aria-selected="false">月产品</button><button id="show-features" aria-selected="false">前台功能设置</button><button id="show-audit" aria-selected="false">调整记录</button></div>
+<section id="members-panel"><h2>会员账户</h2>
+<form id="search-form"><label>手机号<input name="search" inputmode="numeric" maxlength="9" pattern="[0-9]*"></label><button>查询</button><button type="button" id="refresh">刷新</button></form>
+<div class="scroll"><table><thead><tr><th>手机号</th><th>主钱包</th><th>收益钱包</th><th>奖励钱包</th><th>电量</th><th>操作</th></tr></thead><tbody id="users"></tbody></table></div>
+<div class="toolbar"><button id="previous">上一页</button><span id="page-info"></span><button id="next">下一页</button></div>
+</section>
+<dialog id="adjust" aria-labelledby="adjust-title"><h2 id="adjust-title">调整本地余额</h2><form id="adjust-form">
+<label>当前账户<input name="mobile" readonly></label><label>钱包<select name="wallet"><option value="main">主钱包</option><option value="income">收益钱包</option><option value="reward">奖励钱包</option></select></label>
+<label>调整金额（LKR）<input name="amount" type="number" step="0.01" required></label><label>原因<input name="reason" required maxlength="200"></label><p class="hint">正数增加余额，负数扣减余额。</p><p class="preview" id="balance-preview"></p><p class="error" id="adjust-error" role="alert"></p>
+<div class="dialog-actions"><button type="button" id="cancel-adjust" class="secondary">取消</button><button id="confirm-adjust">核对调整</button></div>
+</form></dialog>
+<section id="products-panel" hidden><h2>月产品管理</h2><div class="toolbar"><button id="new-product">新增产品</button><button id="reload-products" class="secondary">刷新</button></div>
+<div class="scroll"><table><thead><tr><th>产品名称</th><th>周期</th><th>状态</th><th>操作</th></tr></thead><tbody id="products"></tbody></table></div>
+<dialog id="product-editor"><h2>产品资料</h2><form id="product-form" style="display:grid">
+<label>产品名称<input name="name" maxlength="80" required></label><label>周期（天）<input name="days" type="number" min="1" max="366" required></label>
+<label>产品说明<textarea name="description" rows="4" maxlength="2000"></textarea></label><label>发布状态<select name="state"><option value="draft">未上架</option><option value="published">已上架</option></select></label>
+<p id="product-error" class="error" role="alert"></p><div class="dialog-actions"><button type="button" class="secondary" id="close-product">取消</button><button>保存</button></div></form></dialog></section>
+<section id="features-panel" hidden><h2>前台功能设置</h2><form id="feature-form" style="display:grid;max-width:620px">
+<label>前台功能<select id="feature-route" required></select></label>
+<label>开放状态<select id="feature-enabled"><option value="1">开放</option><option value="0">维护中</option></select></label>
+<label>页面公告或维护说明<textarea id="feature-notice" rows="4" maxlength="500"></textarea></label><button>保存设置</button></form></section>
+<section id="audit-panel" hidden><h2>最近 50 笔调整</h2><div class="scroll"><table><thead><tr><th>时间</th><th>手机号</th><th>钱包</th><th>变动</th><th>调整后余额</th><th>原因</th></tr></thead><tbody id="audit"></tbody></table></div></section>
+</div>
+</main>
+<script>
+const el = id => document.getElementById(id);
+const wallets = {main:'主钱包',income:'收益钱包',reward:'奖励钱包'};
+const format = cents => (cents/100).toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2});
+if (location.protocol === 'file:') {
+  el('status').textContent = '当前打开的是 HTML 文件。请双击 start-admin.bat 启动服务，再打开 http://127.0.0.1:8765/admin。';
+}
+let token = '', page = 1, search = '', selected, requestId, reviewed;
+const walletColumn = {main:'balance',income:'income_balance',reward:'reward_balance'};
+function selectPanel(audit) {
+  el('workbench').hidden=true;
+  el('features-panel').hidden=true; el('show-features').setAttribute('aria-selected',false);
+  el('products-panel').hidden = true;
+  el('show-products').setAttribute('aria-selected',false);
+  el('members-panel').hidden = audit; el('audit-panel').hidden = !audit;
+  el('show-members').setAttribute('aria-selected', !audit);
+  el('show-audit').setAttribute('aria-selected', audit);
+}
+el('show-members').onclick = () => selectPanel(false);
+el('show-audit').onclick = () => selectPanel(true);
+el('cancel-adjust').onclick = () => el('adjust').close();
+el('adjust').addEventListener('cancel', event => { if (el('confirm-adjust').disabled) event.preventDefault(); });
+function updatePreview() {
+  const form = el('adjust-form').elements;
+  const balance = selected[walletColumn[form.wallet.value]];
+  const change = Math.round(Number(form.amount.value) * 100);
+  el('balance-preview').textContent = '当前 ' + format(balance) + ' LKR · 预计调整后 ' + format(balance + change) + ' LKR';
+}
+el('adjust-form').addEventListener('input', () => {
+  if (reviewed) requestId = crypto.randomUUID();
+  reviewed = false; el('confirm-adjust').textContent = '核对调整';
+  el('adjust-error').textContent = ''; updatePreview();
+});
+function emptyRow(message) {
+  const tr = row([message]); tr.firstChild.colSpan = 6; tr.firstChild.className = 'empty';
+  return tr;
+}
+function session(active) {
+  el('login').hidden = active;
+  el('dashboard').hidden = !active;
+  el('logout').hidden = !active;
+  if (!active) { el('product-editor').close(); selectPanel(false); token = ''; el('adjust').close(); }
+}
+async function api(action, body={}) {
+  if (location.protocol === 'file:') throw Error('请通过 start-admin.bat 启动并打开管理后台。');
+  const res = await fetch('/api/admin/' + action + '.do', {
+    method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer ' + token},
+    body:JSON.stringify(body)
+  }).catch(() => { throw Error('无法连接本地服务。请确认启动窗口仍在运行，再刷新此页面。'); });
+  if (!res.ok) throw Error('服务请求失败');
+  const result = await res.json();
+  if (result.code === '401' && action !== 'login') session(false);
+  if (result.code !== '200') throw Error(result.msg);
+  return result.data;
+}
+function row(values) {
+  const tr = document.createElement('tr');
+  for (const value of values) {
+    const td = tr.insertCell();
+    if (value instanceof Node) td.append(value);
+    else td.textContent = value;
+  }
+  return tr;
+}
+async function load() {
+  const [members, audit, overview] = await Promise.all([api('users',{search,page}),api('audit'),api('overview')]);
+  for (const [key, value] of Object.entries(overview)) el('metric-' + key).textContent = ['members','today','yesterday'].includes(key) ? value.toLocaleString('zh-CN') : format(value);
+  el('metric-total').textContent=format(overview.main+overview.income+overview.reward);
+  el('users').replaceChildren(...members.users.map(user => {
+    const button = document.createElement('button');
+    button.textContent = '调整';
+    button.onclick = () => {
+      selected = user; requestId = crypto.randomUUID(); reviewed = false;
+      el('adjust-form').reset(); el('adjust-form').elements.mobile.value = user.mobile;
+      el('adjust-error').textContent = ''; el('confirm-adjust').textContent = '核对调整';
+      updatePreview(); el('adjust').showModal(); el('adjust-form').elements.amount.focus();
+    };
+    return row([user.mobile,format(user.balance),format(user.income_balance),format(user.reward_balance),user.current_power,button]);
+  }));
+  el('audit').replaceChildren(...audit.records.map(record => row([
+    new Date(record.created*1000).toLocaleString(), record.mobile, wallets[record.wallet],
+    format(record.delta), format(record.balance), record.reason
+  ])));
+  if (!members.users.length) el('users').append(emptyRow(search ? '没有找到匹配的会员' : '暂无注册会员'));
+  if (!audit.records.length) el('audit').append(emptyRow('暂无余额调整记录'));
+  const pages = Math.max(1, Math.ceil(members.total/25));
+  el('page-info').textContent = '第 ' + page + ' / ' + pages + ' 页 · 共 ' + members.total + ' 位';
+  el('previous').disabled = page <= 1;
+  el('next').disabled = page >= pages;
+}
+function handle(id, event, action) {
+  el(id).addEventListener(event, async e => {
+    e.preventDefault();
+    const button = e.submitter || (e.target instanceof HTMLButtonElement ? e.target : null);
+    if (button) button.disabled = true;
+    el('status').textContent = '';
+    try { await action(e); } catch (error) { el('status').textContent = error.message; }
+    finally { if (button && !['previous','next'].includes(id)) button.disabled = false; }
+  });
+}
+handle('login-form','submit',async e => {
+  const username = e.target.elements.username.value.trim();
+  const password = e.target.elements.password.value;
+  e.target.elements.password.value = '';
+  token = (await api('login',{username,password})).token;
+  page=1; search=''; el('search-form').reset();
+  session(true); showDesk(); await load();
+});
+handle('logout','click',async () => { await api('logout'); session(false); });
+handle('search-form','submit',async e => {search=e.target.elements.search.value; page=1; await load();});
+handle('refresh','click',load);
+handle('previous','click',async () => {page--; try {await load();} catch(error){page++; el('previous').disabled=false; throw error;}});
+handle('next','click',async () => {page++; try {await load();} catch(error){page--; el('next').disabled=false; throw error;}});
+handle('adjust-form','submit',async e => {
+  const data = Object.fromEntries(new FormData(e.target));
+  if (!reviewed) {
+    if (!Number(data.amount) || !data.reason.trim()) {
+      el('adjust-error').textContent = '请输入非零金额和调整原因。';
+      return;
+    }
+    reviewed = true;
+    el('confirm-adjust').textContent = '确认并保存';
+    return;
+  }
+  const inputs = Array.from(e.target.elements).filter(input => input !== e.submitter);
+  inputs.forEach(input => input.disabled = true);
+  try {
+    await api('adjust',{userId:selected.id,requestId,wallet:data.wallet,amount:data.amount,reason:data.reason});
+  } catch (error) {
+    el('adjust-error').textContent = error.message;
+    return;
+  } finally {
+    inputs.forEach(input => input.disabled = false);
+  }
+  el('adjust').close();
+  await load();
+  el('status').textContent='余额已保存。会员刷新个人中心即可看到更新。';
+});
+let editingProduct = null;
+function editProduct(product) {
+  editingProduct = product;
+  const fields = el('product-form').elements;
+  fields.namedItem('name').value = product?.name || '';
+  fields.days.value = product?.days || 30;
+  fields.description.value = product?.description || '';
+  fields.state.value = product?.published ? 'published' : 'draft';
+  el('product-error').textContent = '';
+  el('product-editor').showModal();
+}
+async function loadProducts() {
+  const items = await api('products');
+  el('products').replaceChildren(...items.map(product => {
+    const edit = document.createElement('button');
+    edit.textContent = '编辑';
+    edit.onclick = () => editProduct(product);
+    return row([product.name, product.days + ' 天', product.published ? '已上架' : '未上架', edit]);
+  }));
+  if (!items.length) el('products').append(emptyRow('暂无产品'));
+}
+handle('show-products','click',async () => {
+  selectPanel(false); el('members-panel').hidden=true; el('products-panel').hidden=false;
+  el('show-members').setAttribute('aria-selected',false);
+  el('show-products').setAttribute('aria-selected',true);
+  await loadProducts();
+});
+el('new-product').onclick = () => editProduct(null);
+el('close-product').onclick = () => el('product-editor').close();
+handle('reload-products','click',loadProducts);
+handle('product-form','submit',async e => {
+  const fields = e.target.elements;
+  try {
+    await api('save-product',{id:editingProduct?.id,revision:editingProduct?.revision,
+      name:fields.namedItem('name').value,days:Number(fields.days.value),
+      description:fields.description.value,published:fields.state.value==='published'});
+  } catch(error) {el('product-error').textContent=error.message;return;}
+  el('product-editor').close(); await loadProducts();
+});
+let features = [];
+function showFeature() {
+  const item = features.find(f=>f.route===el('feature-route').value);
+  if (item) {
+    el('feature-enabled').value=String(item.enabled);
+    el('feature-notice').value=item.notice;
+  }
+}
+async function loadFeatures(selected) {
+  features=await api('features');
+  el('feature-route').replaceChildren(...features.map(f=>new Option(f.title+' · '+f.route,f.route)));
+  if(selected) el('feature-route').value=selected;
+  showFeature();
+}
+el('feature-route').onchange=showFeature;
+handle('show-features','click',async()=>{
+  selectPanel(false); el('members-panel').hidden=true;el('features-panel').hidden=false;
+  el('show-members').setAttribute('aria-selected',false);el('show-features').setAttribute('aria-selected',true);
+  await loadFeatures();
+});
+handle('feature-form','submit',async()=>{
+  const route=el('feature-route').value;
+  const item=features.find(f=>f.route===route);
+  await api('save-feature',{route,revision:item.revision,enabled:el('feature-enabled').value==='1',notice:el('feature-notice').value});
+  await loadFeatures(route);el('status').textContent='已保存，会员下次打开或刷新该页面时生效。';
+});
+function showDesk() {
+  selectPanel(false);el('members-panel').hidden=true;el('workbench').hidden=false;
+  el('show-members').setAttribute('aria-selected',false);
+}
+handle('refresh-desk','click',load);
+el('side').onclick=e=>{
+  const dest=e.target.closest('[data-go]')?.dataset.go;
+  if(dest==='desk') showDesk(); else if(dest) el(dest).click();
+};
+</script></body></html>
